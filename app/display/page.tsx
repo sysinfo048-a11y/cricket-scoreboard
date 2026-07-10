@@ -5,15 +5,36 @@ import { db } from "@/lib/firebase";
 import { doc, onSnapshot } from "firebase/firestore";
 import ScoreBoard from "@/components/ScoreBoard";
 
+type Match = {
+  battingTeam: string;
+  bowlingTeam: string;
+  runs: number;
+  wickets: number;
+  overs: string;
+  status: string;
+  striker?: string;
+  strikerRuns?: number;
+  strikerBalls?: number;
+  nonStriker?: string;
+  nonStrikerRuns?: number;
+  nonStrikerBalls?: number;
+  bowler?: string;
+  bowlerOvers?: string;
+  bowlerRuns?: number;
+  bowlerWickets?: number;
+  currentRR?: number;
+  requiredRR?: number;
+};
+
 export default function Display() {
-  const [match, setMatch] = useState<any>(null);
+  const [match, setMatch] = useState<Match | null>(null);
 
   useEffect(() => {
     const unsubscribe = onSnapshot(
       doc(db, "matches", "live"),
       (docSnap) => {
         if (docSnap.exists()) {
-          setMatch(docSnap.data());
+          setMatch(docSnap.data() as Match);
         }
       }
     );
@@ -23,24 +44,11 @@ export default function Display() {
 
   if (!match) {
     return (
-      <div className="flex items-center justify-center h-screen text-3xl">
+      <div className="flex items-center justify-center h-screen bg-slate-950 text-white text-3xl">
         Loading...
       </div>
     );
   }
 
-  return (
-    <div className="min-h-screen bg-slate-900 flex items-center justify-center p-8">
-      <div className="w-full max-w-5xl">
-        <ScoreBoard
-          battingTeam={match.battingTeam}
-          bowlingTeam={match.bowlingTeam}
-          runs={match.runs}
-          wickets={match.wickets}
-          overs={match.overs}
-          status={match.status}
-        />
-      </div>
-    </div>
-  );
+  return <ScoreBoard match={match} />;
 }
